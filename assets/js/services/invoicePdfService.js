@@ -19,7 +19,8 @@ export const InvoicePdfService = {
     DA: [8, 32, 50],
     NAME: [42, 42, 42],
     INK: [61, 59, 58],
-    ACCENT: [248, 120, 66],
+    // #C13100
+    ACCENT: [193, 49, 0],
     RED: [204, 34, 50],
     PILL_BG: [237, 237, 237],
     RULE: [61, 59, 58],
@@ -67,6 +68,16 @@ export const InvoicePdfService = {
 
     _liveKind: '',
     _cap: false,
+
+    readLiveNumber() {
+        if (typeof document === 'undefined') return '';
+
+        const field = document.getElementById('inv-number')
+            || document.getElementById('invoice-number')
+            || document.getElementById('pi-number');
+
+        return field ? String(field.value || '').trim() : '';
+    },
 
     isTraining(inv) {
         const blob = [
@@ -718,7 +729,7 @@ export const InvoicePdfService = {
                 console.warn('Invoice footer image could not be drawn', err);
             }
         }
-        doc.setFillColor(248, 120, 66);
+        doc.setFillColor(...this.ACCENT);
         doc.rect(0, y, 595.28, h, 'F');
     },
 
@@ -867,12 +878,15 @@ export const InvoicePdfService = {
         const clientName = this.pickClientName(src, q);
         const training = this.isTraining(src);
         const title = training ? 'MUSIC TRAINING INVOICE' : this.pickTitle(src);
+        const liveInvoiceNumber = formWins ? this.readLiveNumber() : '';
 
         return {
             title,
             type: training ? 'training' : 'proforma',
             kind: training ? 'training' : 'proforma',
-            number: src.number || src.piNumber || '',
+            // When downloading from the form, the visible number wins.
+            // Downloads from the saved list retain that saved invoice's number.
+            number: liveInvoiceNumber || src.number || src.piNumber || '',
             invoiceDate: dateLabel,
             dueDate: dueLabel,
             hsn: src.hsn || this.HSN,

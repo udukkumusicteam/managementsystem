@@ -62,7 +62,7 @@ export const Invoices = {
             .inv-prev-pill { border: 1.5px solid #000; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 10px; letter-spacing: 0.4px; white-space: nowrap; background: #ffffff; }
             .inv-prev-meta { text-align: right; font-size: 11px; color: #2a2a2a; line-height: 1.45; }
             .inv-prev-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 14px; }
-            .inv-prev-label { color: #f87842; font-weight: 700; font-size: 10px; letter-spacing: 0.6px; margin-bottom: 4px; }
+            .inv-prev-label { color: #c13100; font-weight: 700; font-size: 10px; letter-spacing: 0.6px; margin-bottom: 4px; }
             .inv-prev-who { font-weight: 700; color: #2a2a2a; }
             .inv-prev-line { color: #3d3b3a; }
             .inv-prev-details { margin: 0 0 12px; padding: 0; list-style: none; }
@@ -74,7 +74,7 @@ export const Invoices = {
             .inv-prev-table th.c, .inv-prev-table td.c { text-align: center; }
             .inv-prev-table td { padding: 8px 4px; border-bottom: 1.5px solid #3d3b3a; vertical-align: top; background: #ffffff; }
             .inv-prev-pay { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; }
-            .inv-prev-pay h4 { color: #f87842; font-size: 10px; letter-spacing: 0.6px; margin: 0 0 6px; }
+            .inv-prev-pay h4 { color: #c13100; font-size: 10px; letter-spacing: 0.6px; margin: 0 0 6px; }
             .inv-prev-pay p { margin: 0 0 3px; font-size: 11px; }
             .inv-prev-totals { min-width: 160px; }
             .inv-prev-trow { display: flex; justify-content: space-between; gap: 12px; margin: 3px 0; }
@@ -159,13 +159,13 @@ export const Invoices = {
                 <div class="card-header">
                     <h3>Saved invoices</h3>
                     <input type="search" class="form-control" id="invoice-search"
-                        placeholder="Search client, PI number…" style="max-width:240px">
+                        placeholder="Search client, invoice number…" style="max-width:240px">
                 </div>
                 <div class="card-body" style="overflow-x:auto">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>PI No.</th>
+                                <th>Invoice No.</th>
                                 <th>Client</th>
                                 <th>From estimate</th>
                                 <th>Package</th>
@@ -203,8 +203,13 @@ export const Invoices = {
 
             <div class="form-row">
                 <div class="form-group">
-                    <label class="form-label">PI number</label>
-                    <input type="text" class="form-control" id="inv-number" placeholder="PI-01">
+                    <label class="form-label">Invoice number</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="inv-number"
+                        placeholder="Enter the exact number to print on the PDF"
+                    >
                 </div>
                 <div class="form-group">
                     <label class="form-label">Date</label>
@@ -438,7 +443,12 @@ export const Invoices = {
         return InvoiceService.buildPdfModel({
             ...(existing || {}),
             quotationId: qid || existing?.quotationId || '',
-            number: document.getElementById('inv-number')?.value || existing?.number || '',
+            // Preserve the exact invoice number entered in the visible form.
+            number: String(
+                document.getElementById('inv-number')?.value
+                || existing?.number
+                || ''
+            ).trim(),
             lineDesc: document.getElementById('inv-line-desc')?.value || existing?.lineDesc,
             packageIndex
         }, { useForm: true });
@@ -491,7 +501,7 @@ export const Invoices = {
                         <div class="inv-prev-pill" style="margin-left:auto;margin-bottom:8px;width:fit-content">UDUKKU MUSIC</div>
                         <div class="inv-prev-meta">
                             <div><strong>DATE:</strong> ${this.esc(m.invoiceDate || '—')}</div>
-                            <div><strong>PI NO.:</strong> ${this.esc(m.number || '—')}</div>
+                            <div><strong>INVOICE NO.:</strong> ${this.esc(m.number || '—')}</div>
                             <div><strong>HSN :</strong> ${this.esc(m.hsn || '999291')}</div>
                         </div>
                     </div>
@@ -885,6 +895,7 @@ export const Invoices = {
             const model = await InvoiceService.downloadPdf(inv || {}, opts);
             if (inv && inv.id) {
                 Store.updateInvoice(inv.id, {
+                    number: model.number,
                     title: model.title,
                     type: model.type,
                     kind: model.kind || model.type,

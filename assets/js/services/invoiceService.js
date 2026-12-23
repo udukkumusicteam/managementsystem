@@ -84,6 +84,15 @@ export const InvoiceService = {
             || this.elVal('inv-client')
             || this.elVal('inv-billed-to');
         const out = {};
+        const invoiceNumber = this.elVal('inv-number')
+            || this.elVal('invoice-number')
+            || this.elVal('pi-number');
+
+        if (invoiceNumber) {
+            // Preserve the exact invoice number entered by the user.
+            out.number = invoiceNumber;
+        }
+
         if (live === 'training') {
             out.type = 'training';
             out.kind = 'training';
@@ -248,11 +257,22 @@ export const InvoiceService = {
             merged.dueDateLabel || merged.dueDate || invoiceDate
         );
 
+        const liveInvoiceNumber = useForm
+            ? (
+                this.elVal('inv-number')
+                || this.elVal('invoice-number')
+                || this.elVal('pi-number')
+            )
+            : '';
+
         return {
             title,
             type: /train/i.test(title) ? 'training' : 'proforma',
             kind: /train/i.test(title) ? 'training' : 'proforma',
-            number: merged.number || merged.piNumber || Store.nextInvoiceNumber(),
+            number: liveInvoiceNumber
+                || merged.number
+                || merged.piNumber
+                || Store.nextInvoiceNumber(),
             invoiceDate,
             invoiceDateLabel: invoiceDate,
             dueDate,
